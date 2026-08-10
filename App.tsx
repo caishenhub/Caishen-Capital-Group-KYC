@@ -27,17 +27,22 @@ const App: React.FC = () => {
       return;
     }
 
-    const validTypes = ['image/jpeg', 'image/jpg', 'image/png'];
-    const maxSize = 12 * 1024 * 1024;
+    const maxSize = 12 * 1024 * 1024; // 12 MB
+    const ext = file.name.split('.').pop()?.toLowerCase() || '';
+    const isImage = file.type.startsWith('image/') || ['jpg', 'jpeg', 'png', 'webp', 'heic', 'heif'].includes(ext);
+    const isPdf = file.type === 'application/pdf' || ext === 'pdf';
 
-    let error = null;
-    if (!validTypes.includes(file.type)) {
-      error = 'Formato no permitido (JPG/PNG)';
+    let error: string | null = null;
+    if (!isImage && !isPdf) {
+      error = 'Formato no permitido (JPG, PNG, WEBP, PDF)';
     } else if (file.size > maxSize) {
       error = 'Máximo 12 MB permitido';
     }
 
-    const previewUrl = error ? null : URL.createObjectURL(file);
+    let previewUrl: string | null = null;
+    if (!error) {
+      previewUrl = URL.createObjectURL(file);
+    }
 
     setState(prev => {
       if (prev[key].previewUrl) URL.revokeObjectURL(prev[key].previewUrl!);

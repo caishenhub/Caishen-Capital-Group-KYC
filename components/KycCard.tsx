@@ -16,10 +16,14 @@ interface KycCardProps {
 const KycCard: React.FC<KycCardProps> = ({ number, title, docKey, info, onFileChange, disabled }) => {
   const inputRef = useRef<HTMLInputElement>(null);
   const [isCameraOpen, setIsCameraOpen] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
 
   const handleBtnClick = (e: React.MouseEvent) => {
     e.stopPropagation();
-    inputRef.current?.click();
+    if (inputRef.current) {
+      inputRef.current.value = '';
+      inputRef.current.click();
+    }
   };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -31,6 +35,31 @@ const KycCard: React.FC<KycCardProps> = ({ number, title, docKey, info, onFileCh
     onFileChange(docKey, file);
   };
 
+  const handleDragOver = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!disabled) setIsDragging(true);
+  };
+
+  const handleDragLeave = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragging(false);
+  };
+
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragging(false);
+    if (disabled) return;
+    const file = e.dataTransfer.files?.[0] || null;
+    if (file) {
+      onFileChange(docKey, file);
+    }
+  };
+
+  const isPdf = info.file?.type === 'application/pdf' || info.file?.name.toLowerCase().endsWith('.pdf');
+
   return (
     <div className={`mb-8 md:mb-10 animate-slide-up ${disabled ? 'opacity-50 pointer-events-none' : ''}`} style={{ animationDelay: `${number * 0.1}s` }}>
       <div className="form-section-header">
@@ -38,7 +67,14 @@ const KycCard: React.FC<KycCardProps> = ({ number, title, docKey, info, onFileCh
         <h3 className="section-title text-[12px] md:text-[14px]">{title}</h3>
       </div>
 
-      <div className="field-container group relative overflow-hidden">
+      <div 
+        onDragOver={handleDragOver}
+        onDragLeave={handleDragLeave}
+        onDrop={handleDrop}
+        className={`field-container group relative overflow-hidden transition-all duration-200 ${
+          isDragging ? 'border-2 border-dashed border-[#ceff04] bg-[#ceff04]/10 scale-[1.01]' : ''
+        }`}
+      >
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-6">
           
           {/* Main Action Area: Preview/Camera Trigger */}
@@ -52,11 +88,20 @@ const KycCard: React.FC<KycCardProps> = ({ number, title, docKey, info, onFileCh
           >
             {info.previewUrl ? (
               <>
-                <img 
-                  src={info.previewUrl} 
-                  alt="Documento" 
-                  className="w-full h-full object-cover transition-transform duration-500 group-hover/preview:scale-110" 
-                />
+                {isPdf ? (
+                  <div className="w-full h-full flex flex-col items-center justify-center bg-red-50 text-red-600 p-4">
+                    <svg className="w-10 h-10 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                    </svg>
+                    <span className="text-[10px] font-black uppercase">Documento PDF</span>
+                  </div>
+                ) : (
+                  <img 
+                    src={info.previewUrl} 
+                    alt="Documento" 
+                    className="w-full h-full object-cover transition-transform duration-500 group-hover/preview:scale-110" 
+                  />
+                )}
                 {/* Overlay intuitivo para cambiar */}
                 <div className="absolute inset-0 bg-black/40 opacity-0 group-hover/preview:opacity-100 transition-opacity flex flex-col items-center justify-center">
                    <div className="bg-white/20 backdrop-blur-md p-3 rounded-full mb-2">
@@ -148,7 +193,7 @@ const KycCard: React.FC<KycCardProps> = ({ number, title, docKey, info, onFileCh
         type="file"
         ref={inputRef}
         onChange={handleInputChange}
-        accept=".jpg,.jpeg,.png"
+        accept="image/*,.pdf,.png,.jpg,.jpeg,.webp,.heic"
         className="hidden"
       />
 
