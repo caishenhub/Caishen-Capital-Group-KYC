@@ -1,5 +1,7 @@
 export type DocumentKey = 'front' | 'back' | 'residence' | 'selfie';
 
+export type StepKey = DocumentKey | 'review';
+
 export interface DocumentInfo {
   file: File | null;
   previewUrl: string | null;
@@ -11,6 +13,18 @@ export interface VerificationState {
   back: DocumentInfo;
   residence: DocumentInfo;
   selfie: DocumentInfo;
+}
+
+export interface SubmissionMetadata {
+  userAgent: string;
+  timestamp: string;
+  platform: string;
+  documentNames: {
+    front: string;
+    back: string;
+    residence: string;
+    selfie: string;
+  };
 }
 
 export enum AppStatus {

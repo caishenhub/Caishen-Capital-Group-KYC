@@ -3,7 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Caishen Capital Group - KYC Onboarding</title>
+    <title>Caishen Capital Group KYC</title>
+    <meta name="description" content="Portal seguro de verificación de identidad y onboarding digital para clientes de Caishen Capital Group.">
+    <meta property="og:title" content="Caishen Capital Group KYC">
+    <meta property="og:description" content="Portal seguro de verificación de identidad y onboarding digital para clientes de Caishen Capital Group.">
     
     <!-- PWA Meta Tags -->
     <meta name="theme-color" content="#1d1c2d">
@@ -14,7 +17,9 @@
     <link rel="apple-touch-icon" href="https://i.ibb.co/LzqxpgRh/cropped-CAISHEN-22-300x300.png">
     <link rel="manifest" href="/manifest.json">
 
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 <script type="importmap">
 {
   "imports": {
@@ -27,11 +32,10 @@
 </script>
 <link rel="stylesheet" href="/index.css">
 </head>
-<body class="text-[#1d1c2d]">
+<body class="bg-[#f8fafc] text-[#1d1c2d] antialiased">
     <div id="root"></div>
     <script type="module" src="/index.tsx"></script>
     <script>
-        // Registro del Service Worker para habilitar capacidades PWA
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
                 navigator.serviceWorker.register('/sw.js').catch(err => {
